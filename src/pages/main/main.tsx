@@ -40,6 +40,7 @@ import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 import FreeBots from '../free-bots';
 import ProTools from '../pro-tools';
+import Analysis from '../analysis';
 import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
@@ -80,7 +81,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'bot_builder', 'chart', 'tutorial', 'free_bots', 'pro_tools'];
+    const hash = ['dashboard', 'bot_builder', 'chart', 'tutorial', 'free_bots', 'pro_tools', 'analysis', 'bulk_trader', 'trading_plan'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -459,6 +460,15 @@ const AppWrapper = observer(() => {
                             </div>
                             <div label={<>Pro Tools</>} id='id-pro-tools'>
                                 {active_tab === DBOT_TABS.PRO_TOOLS && <ProTools />}
+                            </div>
+                            <div label={<>Analysis</>} id='id-analysis'>
+                                {active_tab === DBOT_TABS.ANALYSIS && <Analysis />}
+                            </div>
+                            <div label={<>Bulk Trader</>} id='id-bulk-trader'>
+                                {active_tab === DBOT_TABS.BULK_TRADER && <ProTools only='bulk' />}
+                            </div>
+                            <div label={<>Trading Plan</>} id='id-trading-plan'>
+                                {active_tab === DBOT_TABS.TRADING_PLAN && <ProTools only='plan' />}
                             </div>
                         </Tabs>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
