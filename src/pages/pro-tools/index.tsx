@@ -205,7 +205,12 @@ const Risk = () => (
 );
 
 const ProTools = () => {
-    const [tool, setTool] = useState('Analysis');
+    const [tool, setTool] = useState(() => sessionStorage.getItem('pp_tool') || 'Analysis');
+    useEffect(() => {
+        const open = (e: Event) => setTool(current => (e as CustomEvent).detail || current);
+        window.addEventListener('pp-nav', open);
+        return () => window.removeEventListener('pp-nav', open);
+    }, []);
     return (
         <div className='pro'>
             <style>{CSS}</style>
