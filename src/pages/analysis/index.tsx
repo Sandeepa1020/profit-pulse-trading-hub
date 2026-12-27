@@ -5,19 +5,51 @@ type TData = { pip: number; prices: number[] };
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const CSS = `
 .an{max-width:110rem;margin:0 auto;padding:1.2rem;height:calc(100vh - 16rem);overflow-y:auto;color:var(--text-general)}
-.an select{width:100%;padding:1.2rem;border-radius:1.2rem;border:1px solid #22d3ee;background:transparent;color:inherit}.an option{color:#000}
+.an select{width:100%;padding:1.2rem;border-radius:1.2rem;border:1px solid #f5b301;background:transparent;color:inherit}.an option{color:#000}
 .an .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(26rem,1fr));gap:1.2rem;margin-top:1.2rem}
-.an section{border-radius:1.6rem;padding:1.4rem;background:linear-gradient(145deg,#22d3ee1f,#a855f71f);border:1px solid #8884}
+.an section{border-radius:1.6rem;padding:1.4rem;background:linear-gradient(145deg,#f5b3011f,#9b1de81f);border:1px solid #8884}
 .an .digits{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem;text-align:center}
 .an .digits div{border-radius:1rem;padding:.8rem 0;border:2px solid #8884}.an .digits .now{background:#f59e0b;color:#111}
 .an .digits .top{border-color:#10b981}.an .digits .low{border-color:#f43f5e}
-.an meter{width:100%;height:1.6rem}.an table{width:100%;text-align:center}
+.an .pick{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+.an button{padding:.8rem 1.2rem;border-radius:1rem;border:1px solid #f5b301;background:transparent;color:inherit}
+.an button.on{background:linear-gradient(135deg,#f5b301,#9b1de8);color:#fff}
+.an .tape{display:grid;grid-template-columns:repeat(10,1fr);gap:.4rem}
+.an .tape span{border-radius:.6rem;padding:.5rem 0;text-align:center;background:#8883;font-weight:700}
+.an .tape .hit{background:#10b981;color:#fff}.an .tape .new{outline:2px solid #f5b301}.an table{width:100%;text-align:center}
 `;
 const last = (price: number, pip: number) => Number(price.toFixed(pip).slice(-1));
 const stats = (d: TData) => {
     const list = d.prices.map(p => last(p, d.pip));
     const counts = DIGITS.map(n => list.filter(x => x === n).length);
     return { list, counts, top: counts.indexOf(Math.max(...counts)), low: counts.indexOf(Math.min(...counts)) };
+};
+
+type TItem = { key: string; text: string };
+const Tape = ({ title, sides, items, children }: { title: string; sides: [string, string][]; items: TItem[]; children?: React.ReactNode }) => {
+    const [side, setSide] = useState(0);
+    const recent = items.slice(-50);
+    const count = (key: string) => recent.filter(i => i.key === key).length;
+    return (
+        <section>
+            <h3>{title}</h3>
+            {children}
+            <div className='pick'>
+                {sides.map(([key, name], i) => (
+                    <button key={key} className={side === i ? 'on' : ''} onClick={() => setSide(i)}>
+                        {name}: {count(key)} ({recent.length ? ((count(key) / recent.length) * 100).toFixed(0) : 0}%)
+                    </button>
+                ))}
+            </div>
+            <div className='tape'>
+                {recent.map((item, i) => (
+                    <span key={i} className={`${item.key === sides[side][0] ? 'hit' : ''} ${i === recent.length - 1 ? 'new' : ''}`}>
+                        {item.text}
+                    </span>
+                ))}
+            </div>
+        </section>
+    );
 };
 
 const Analysis = () => {
@@ -68,14 +100,16 @@ const Analysis = () => {
     const view = current && stats(current);
     const total = view?.list.length || 0;
     const pct = (n: number) => (total ? (n / total) * 100 : 0);
-    const share = (test: (d: number) => boolean) => pct(view?.list.filter(test).length || 0);
+    const digits = view?.list || [];
     const moves = current?.prices.slice(1).map((p, i) => Math.sign(p - current.prices[i])) || [];
-    const move = (sign: number) => (moves.length ? (moves.filter(x => x === sign).length / moves.length) * 100 : 0);
-    const bar = (label: string, value: number) => (
-        <p>
-            {label}: <b>{value.toFixed(1)}%</b>
-            <meter min={0} max={100} value={value} />
-        </p>
+    const picker = (
+        <div className='pick'>
+            {DIGITS.map(n => (
+                <button key={n} className={n === barrier ? 'on' : ''} onClick={() => setBarrier(n)}>
+                    {n}
+                </button>
+            ))}
+        </div>
     );
 
     return (
@@ -107,26 +141,30 @@ const Analysis = () => {
                     </div>
                     <p>Last {total} ticks. Green: most frequent. Red: least. Orange: latest.</p>
                 </section>
-                <section>
-                    <h3>Even / Odd</h3>
-                    {bar('Even', share(d => d % 2 === 0))}
-                    {bar('Odd', share(d => d % 2 === 1))}
-                </section>
-                <section>
-                    <h3>
-                        Digit{' '}
-                        <input type='number' min={0} max={9} value={barrier} onChange={e => setBarrier(Number(e.target.value))} />
-                    </h3>
-                    {bar(`Over ${barrier}`, share(d => d > barrier))}
-                    {bar(`Under ${barrier}`, share(d => d < barrier))}
-                    {bar(`Matches ${barrier}`, share(d => d === barrier))}
-                    {bar(`Differs ${barrier}`, share(d => d !== barrier))}
-                </section>
-                <section>
-                    <h3>Rise / Fall</h3>
-                    {bar('Rise', move(1))}
-                    {bar('Fall', move(-1))}
-                </section>
+                <Tape
+                    title='Matches / Differs'
+                    sides={[['M', `Matches ${barrier}`], ['D', `Differs ${barrier}`]]}
+                    items={digits.map(d => ({ key: d === barrier ? 'M' : 'D', text: d === barrier ? 'M' : 'D' }))}
+                >
+                    {picker}
+                </Tape>
+                <Tape
+                    title='Over / Under'
+                    sides={[['O', `Over ${barrier}`], ['U', `Under ${barrier}`]]}
+                    items={digits.map(d => ({ key: d > barrier ? 'O' : d < barrier ? 'U' : 'E', text: d > barrier ? 'O' : d < barrier ? 'U' : '=' }))}
+                >
+                    {picker}
+                </Tape>
+                <Tape
+                    title='Even / Odd'
+                    sides={[['E', 'Even'], ['O', 'Odd']]}
+                    items={digits.map(d => ({ key: d % 2 ? 'O' : 'E', text: d % 2 ? 'O' : 'E' }))}
+                />
+                <Tape
+                    title='Rise / Fall'
+                    sides={[['R', 'Rise'], ['F', 'Fall']]}
+                    items={moves.map(m => ({ key: m > 0 ? 'R' : m < 0 ? 'F' : 'S', text: m > 0 ? '▲' : m < 0 ? '▼' : '=' }))}
+                />
             </div>
             <section>
                 <h3>All markets</h3>

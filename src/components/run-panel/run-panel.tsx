@@ -10,6 +10,7 @@ import Money from '@/components/shared_ui/money';
 import Tabs from '@/components/shared_ui/tabs';
 import Text from '@/components/shared_ui/text';
 import Summary from '@/components/summary';
+import PauseControls from './pause-controls';
 import TradeAnimation from '@/components/trade-animation';
 import Transactions from '@/components/transactions';
 import { DBOT_TABS } from '@/constants/bot-contents';
@@ -165,18 +166,7 @@ const DrawerContent = ({ active_index, is_drawer_open, active_tour, setActiveTab
 
 const DrawerFooter = ({ is_clear_stat_disabled, onClearStatClick }: TDrawerFooter) => (
     <div className='run-panel__footer'>
-        <Button
-            id='db-run-panel__clear-button'
-            className='run-panel__footer-button'
-            disabled={is_clear_stat_disabled}
-            onClick={onClearStatClick}
-            has_effect
-            secondary
-        >
-            <span>
-                <Localize i18n_default_text='Reset' />
-            </span>
-        </Button>
+        <PauseControls is_clear_disabled={is_clear_stat_disabled} onClear={onClearStatClick} />
     </div>
 );
 

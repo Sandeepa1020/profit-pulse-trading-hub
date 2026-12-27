@@ -52,3 +52,9 @@
     button { flex: none; padding: 0.8rem 1.4rem; border-radius: 1rem; border: 1px solid #8886; background: transparent; color: inherit; }
     .is-active { background: linear-gradient(90deg, #ff1f55, #ff7a1a); color: #fff; border: 0; } }
 .free-bots__card em { justify-self: start; padding: 0.2rem 1rem; border-radius: 2rem; background: #ffb020; color: #121130; font-style: normal; font-weight: 700; }
+
+.free-bots { box-sizing: border-box; width: 100%; max-width: min(120rem, 100vw); min-width: 0;
+    * { box-sizing: border-box; min-width: 0; }
+    &__tiers, &__chips { flex-wrap: wrap; }
+    @media (min-width: 900px) { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.2rem; align-content: start;
+        > :not(.free-bots__card) { grid-column: 1 / -1; } } }

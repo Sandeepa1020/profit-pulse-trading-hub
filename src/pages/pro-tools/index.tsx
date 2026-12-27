@@ -35,7 +35,7 @@ const Plan = () => {
     const [days, setDays] = useState(10);
     const rows = [];
     let current = balance;
-    for (let day = 1; day <= Math.min(days, 60); day++) {
+    for (let day = 1; day <= Math.min(days, 3650); day++) {
         const target = (current * rate) / 100;
         current += target;
         rows.push(
@@ -57,7 +57,7 @@ const Plan = () => {
             <div className='row'>
                 {field('Start balance (USD)', balance, setBalance)}
                 {field('Daily target %', rate, setRate)}
-                {field('Days (max 60)', days, setDays)}
+                {field('Days (up to 3650)', days, setDays)}
             </div>
             <table>
                 <thead>
@@ -157,28 +157,84 @@ const Bulk = () => {
     );
 };
 
-const Risk = () => (
-    <>
-        <h3>Risk Disclaimer</h3>
-        <p>Deriv offers complex derivatives such as options. They may not be suitable for everyone.</p>
-        <p>You may lose some or all of the money you put into a trade. Bots and signals do not guarantee profit.</p>
-        <p>Never trade with borrowed money or money you cannot afford to lose.</p>
-    </>
-);
+const Scanner = () => {
+    const [mode, setMode] = useState('Even');
+    const [rows, setRows] = useState<Record<string, { pip: number; prices: number[] }>>({});
+
+    useEffect(() => {
+        const ws = new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
+        ws.onopen = () =>
+            Object.keys(MARKETS).forEach(s =>
+                ws.send(JSON.stringify({ ticks_history: s, count: 100, end: 'latest', style: 'ticks', subscribe: 1 }))
+            );
+        ws.onmessage = event => {
+            const m = JSON.parse(event.data);
+            if (m.history) {
+                const prices = m.history.prices.map(Number);
+                setRows(all => ({ ...all, [m.echo_req.ticks_history]: { pip: m.pip_size, prices } }));
+            }
+            if (m.tick) {
+                const { symbol, quote, pip_size } = m.tick;
+                setRows(all => ({
+                    ...all,
+                    [symbol]: { pip: pip_size, prices: [...(all[symbol]?.prices || []), Number(quote)].slice(-100) },
+                }));
+            }
+        };
+        return () => ws.close();
+    }, []);
+
+    const percent = ({ pip, prices }: { pip: number; prices: number[] }) => {
+        if (mode === 'Rise') {
+            const ups = prices.slice(1).filter((p, i) => p > prices[i]).length;
+            return (ups / Math.max(prices.length - 1, 1)) * 100;
+        }
+        const digits = prices.map(p => Number(p.toFixed(pip).slice(-1)));
+        const hit = digits.filter(d => (mode === 'Even' ? d % 2 === 0 : d > 4)).length;
+        return (hit / Math.max(digits.length, 1)) * 100;
+    };
+    const ranked = Object.entries(rows)
+        .map(([code, data]) => ({ code, value: percent(data) }))
+        .sort((a, b) => Math.abs(b.value - 50) - Math.abs(a.value - 50));
+
+    return (
+        <>
+            <h3>Market Scanner</h3>
+            <div className='row'>
+                {['Even', 'Over 4', 'Rise'].map(x => (
+                    <button key={x} className={x === mode ? 'on' : ''} onClick={() => setMode(x)}>
+                        {x}
+                    </button>
+                ))}
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Market</th>
+                        <th>{mode} % (last 100)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {ranked.map(row => (
+                        <tr key={row.code}>
+                            <td>{MARKETS[row.code]}</td>
+                            <td>{row.value.toFixed(1)}%</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <p>Markets furthest from 50% are listed first. This is past data, not a trade signal.</p>
+        </>
+    );
+};
 
 const ProTools = ({ only }: { only?: 'bulk' | 'plan' }) => {
-    const [risk, setRisk] = useState(() => sessionStorage.getItem('pp_tool') === 'Risk Disclaimer');
-    useEffect(() => {
-        const open = (e: Event) => setRisk((e as CustomEvent).detail === 'Risk Disclaimer');
-        window.addEventListener('pp-nav', open);
-        return () => window.removeEventListener('pp-nav', open);
-    }, []);
     return (
         <div className='pro'>
             <style>{CSS}</style>
             {only === 'bulk' && <Bulk />}
             {only === 'plan' && <Plan />}
-            {!only && (risk ? <Risk /> : <p>New pro tools are coming soon.</p>)}
+            {!only && <Scanner />}
         </div>
     );
 };

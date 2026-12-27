@@ -6,6 +6,7 @@ import dalembert from '@/xml/dalembert.xml';
 import martingale from '@/xml/martingale.xml';
 import oscars from '@/xml/oscars_grind.xml';
 import reverse from '@/xml/reverse_martingale.xml';
+import Premium from './premium';
 import './free-bots.scss';
 
 type TBot = { name: string; tier: string; note: string; xml?: string; file?: string; released?: boolean; download?: boolean; category?: string; badge?: string; video?: string };
@@ -59,6 +60,7 @@ const FreeBots = () => {
     const list = [...BUILT_IN, ...extra].filter(
         b =>
             b.tier === tier &&
+            tier !== 'Premium' &&
             b.released !== false &&
             (category === 'All' || (b.category || 'Mixed') === category) &&
             b.name.toLowerCase().includes(search.toLowerCase())
@@ -91,7 +93,8 @@ const FreeBots = () => {
                 {tier} bots: ({list.length})
             </h3>
             {error && <p role='alert'>{error}</p>}
-            {!list.length && <p>No bots released here yet.</p>}
+            {tier === 'Premium' && <Premium open={open} />}
+            {!list.length && tier !== 'Premium' && <p>No bots released here yet.</p>}
             {list.map(bot => (
                 <button key={bot.name} className='free-bots__card' onClick={() => open(bot)}>
                     {bot.badge && <em>{bot.badge}</em>}

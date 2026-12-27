@@ -34,6 +34,9 @@ const ICONS: Record<string, string> = {
     'Risk Disclaimer': 'M12 3l10 18H2zM12 10v5M12 18v.5',
 };
 
+// Put your full https:// links here. Empty ones stay hidden.
+const SOCIAL: Record<string, string> = { Telegram: '', TikTok: '', YouTube: '', Facebook: '', WhatsApp: '' };
+
 const useMobileMenuConfig = (
     client?: RootStore['client'],
     onLogout?: () => void,
@@ -69,7 +72,20 @@ const useMobileMenuConfig = (
                 go('Analysis', DBOT_TABS.ANALYSIS),
                 go('Trading Plan', DBOT_TABS.TRADING_PLAN),
                 go('Bulk Trader', DBOT_TABS.BULK_TRADER),
-                go('Risk Disclaimer', DBOT_TABS.PRO_TOOLS, 'Risk Disclaimer'),
+                {
+                    ...go('Risk Disclaimer', DBOT_TABS.DASHBOARD),
+                    onClick: () =>
+                        window.alert(
+                            'Risk Disclaimer\n\nDeriv offers complex derivatives. You may lose some or all of your money. Bots and analysis do not guarantee profit. Never trade with borrowed money or money you cannot afford to lose.'
+                        ),
+                },
+                ...Object.entries(SOCIAL)
+                    .filter(([, url]) => url)
+                    .map(([label, url]) => ({
+                        ...go(label, DBOT_TABS.DASHBOARD),
+                        LeftComponent: () => <span>↗</span>,
+                        onClick: () => window.open(url, '_blank', 'noopener'),
+                    })),
             ],
             [
                 // ========================================
