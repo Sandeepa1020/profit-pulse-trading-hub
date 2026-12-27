@@ -29,7 +29,7 @@ const useMobileMenuConfig = (
     enableThemeToggle: boolean = true
 ) => {
     const { localize } = useTranslations();
-    const { dashboard } = useStore();
+    const store = useStore();
     const { is_dark_mode_on, toggleTheme } = useThemeSwitcher();
 
     const menuConfig = useMemo((): TMenuConfig[] => {
@@ -40,7 +40,7 @@ const useMobileMenuConfig = (
             LeftComponent: () => <span style={{ width: 16, textAlign: 'center' as const }}>◆</span>,
             onClick: () => {
                 if (tool) sessionStorage.setItem('pp_tool', tool);
-                dashboard.setActiveTab(tab);
+                store?.dashboard.setActiveTab(tab);
                 window.dispatchEvent(new CustomEvent('pp-nav', { detail: tool }));
             },
         });
@@ -94,7 +94,7 @@ const useMobileMenuConfig = (
         ].filter(section => section.length > 0);
     }, [
         client,
-        dashboard,
+        store,
         onLogout,
         is_dark_mode_on,
         toggleTheme,
