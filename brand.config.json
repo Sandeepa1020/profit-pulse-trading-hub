@@ -1,5 +1,5 @@
 {
-    "brand_name": "YourBrand",
+    "brand_name": "Profit Pulse",
     "brand_domain": "yourbrand.com",
     "brand_hostname": {
         "staging": "staging.yourbrand.com/dashboard",
@@ -7,7 +7,7 @@
     },
     "domain_name": "YourBrand.com",
     "colors": {
-        "primary": "#0f1f8a",
+        "primary": "#3b2f8f",
         "secondary": "#64748b",
         "tertiary": "#8b5cf6",
         "success": "#10b981",
