@@ -8,7 +8,7 @@ import oscars from '@/xml/oscars_grind.xml';
 import reverse from '@/xml/reverse_martingale.xml';
 import './free-bots.scss';
 
-type TBot = { name: string; tier: string; note: string; xml?: string; file?: string };
+type TBot = { name: string; tier: string; note: string; xml?: string; file?: string; released?: boolean; download?: boolean; category?: string; badge?: string; video?: string };
 
 const BUILT_IN: TBot[] = [
     { name: 'Martingale', tier: 'Free', note: 'Raises the stake after a loss. Losses can grow fast.', xml: martingale },
@@ -22,6 +22,8 @@ const FreeBots = () => {
     const [extra, setExtra] = useState<TBot[]>([]);
     const [tier, setTier] = useState('Free');
     const [error, setError] = useState('');
+    const [search, setSearch] = useState('');
+    const [category, setCategory] = useState('All');
 
     useEffect(() => {
         fetch('/bots/bots.json', { cache: 'no-store' })
@@ -54,7 +56,13 @@ const FreeBots = () => {
         }
     };
 
-    const list = [...BUILT_IN, ...extra].filter(b => b.tier === tier);
+    const list = [...BUILT_IN, ...extra].filter(
+        b =>
+            b.tier === tier &&
+            b.released !== false &&
+            (category === 'All' || (b.category || 'Mixed') === category) &&
+            b.name.toLowerCase().includes(search.toLowerCase())
+    );
 
     return (
         <div className='free-bots'>
@@ -66,14 +74,49 @@ const FreeBots = () => {
                     </button>
                 ))}
             </div>
+            <input
+                className='free-bots__search'
+                placeholder='Search bots'
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+            />
+            <div className='free-bots__chips'>
+                {['All', 'Over/Under', 'Even/Odd', 'Matches/Differs', 'Rise/Fall', 'Accumulators', 'Mixed'].map(c => (
+                    <button key={c} className={c === category ? 'is-active' : ''} onClick={() => setCategory(c)}>
+                        {c}
+                    </button>
+                ))}
+            </div>
+            <h3>
+                {tier} bots: ({list.length})
+            </h3>
             {error && <p role='alert'>{error}</p>}
             {!list.length && <p>No bots released here yet.</p>}
             {list.map(bot => (
                 <button key={bot.name} className='free-bots__card' onClick={() => open(bot)}>
+                    {bot.badge && <em>{bot.badge}</em>}
                     <strong>{bot.name}</strong>
                     <span>{bot.note}</span>
                 </button>
             ))}
+            {list
+                .filter(b => b.video?.startsWith('https://'))
+                .map(b => (
+                    <p key={b.name}>
+                        <a href={b.video} target='_blank' rel='noreferrer'>
+                            ▶ Watch {b.name} video
+                        </a>
+                    </p>
+                ))}
+            {list
+                .filter(b => b.file && b.download)
+                .map(b => (
+                    <p key={b.name}>
+                        <a href={`/bots/${b.file}`} download>
+                            Save {b.name}
+                        </a>
+                    </p>
+                ))}
             <p>Trading can lose all your money. Test every bot on demo first.</p>
         </div>
     );
