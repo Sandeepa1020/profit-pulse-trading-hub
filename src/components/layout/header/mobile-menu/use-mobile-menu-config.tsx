@@ -1,4 +1,6 @@
 import { ComponentProps, ReactNode, useMemo } from 'react';
+import { DBOT_TABS } from '@/constants/bot-contents';
+import { useStore } from '@/hooks/useStore';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
 import RootStore from '@/stores/root-store';
 import { LegacyLogout1pxIcon, LegacyTheme1pxIcon } from '@deriv/quill-icons/Legacy';
@@ -27,11 +29,32 @@ const useMobileMenuConfig = (
     enableThemeToggle: boolean = true
 ) => {
     const { localize } = useTranslations();
+    const { dashboard } = useStore();
     const { is_dark_mode_on, toggleTheme } = useThemeSwitcher();
 
     const menuConfig = useMemo((): TMenuConfig[] => {
 
+        const go = (label: string, tab: number, tool?: string) => ({
+            as: 'button' as const,
+            label,
+            LeftComponent: () => <span style={{ width: 16, textAlign: 'center' as const }}>◆</span>,
+            onClick: () => {
+                if (tool) sessionStorage.setItem('pp_tool', tool);
+                dashboard.setActiveTab(tab);
+                window.dispatchEvent(new CustomEvent('pp-nav', { detail: tool }));
+            },
+        });
+
         return [
+            [
+                go('Dashboard', DBOT_TABS.DASHBOARD),
+                go('Bot Builder', DBOT_TABS.BOT_BUILDER),
+                go('Free Bots', DBOT_TABS.FREE_BOTS),
+                go('Pro Tools', DBOT_TABS.PRO_TOOLS, 'Analysis'),
+                go('Trading Plan', DBOT_TABS.PRO_TOOLS, 'Trading Plan'),
+                go('Bulk Trader', DBOT_TABS.PRO_TOOLS, 'Bulk Trader'),
+                go('Risk Disclaimer', DBOT_TABS.PRO_TOOLS, 'Risk Disclaimer'),
+            ],
             [
                 // ========================================
                 // CUSTOM MENU ITEMS PLACEHOLDER
@@ -71,6 +94,7 @@ const useMobileMenuConfig = (
         ].filter(section => section.length > 0);
     }, [
         client,
+        dashboard,
         onLogout,
         is_dark_mode_on,
         toggleTheme,
