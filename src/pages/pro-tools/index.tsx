@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { api_base } from '@/external/bot-skeleton';
+import { useStore } from '@/hooks/useStore';
 
 const SYMBOLS = ['R_10', 'R_25', 'R_50', 'R_75', 'R_100', '1HZ10V', '1HZ25V', '1HZ50V', '1HZ75V', '1HZ100V'];
 const CSS = `
@@ -112,19 +114,112 @@ const Plan = () => {
     );
 };
 
+const Bulk = () => {
+    const { client } = useStore();
+    const [symbol, setSymbol] = useState('R_100');
+    const [type, setType] = useState('DIGITOVER');
+    const [digit, setDigit] = useState(1);
+    const [stake, setStake] = useState(0.35);
+    const [count, setCount] = useState(2);
+    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState('');
+    const needsDigit = /OVER|UNDER|MATCH|DIFF/.test(type);
+    const size = Math.max(1, Math.min(10, Math.floor(count) || 1));
+    const total = (stake * size).toFixed(2);
+
+    const buy = async () => {
+        const api = api_base.api;
+        if (!client.is_logged_in || !api) return setResult('Log in with Deriv first.');
+        if (!(stake > 0)) return setResult('Enter a stake.');
+        if (!window.confirm(`Buy ${size} contracts, total ${total} ${client.currency}, on ${client.loginid}?`)) return;
+        setBusy(true);
+        setResult('Sending…');
+        const request = {
+            proposal: 1,
+            amount: stake,
+            basis: 'stake',
+            contract_type: type,
+            currency: client.currency,
+            duration: 1,
+            duration_unit: 't',
+            underlying_symbol: symbol,
+            ...(needsDigit ? { barrier: String(digit) } : {}),
+        };
+        const orders = await Promise.allSettled(
+            Array.from({ length: size }, async () => {
+                const { proposal } = (await api.send({ ...request })) as any;
+                await api.send({ buy: proposal.id, price: Number(proposal.ask_price) });
+            })
+        );
+        const failed = orders.filter(o => o.status === 'rejected') as PromiseRejectedResult[];
+        const reason = failed[0]?.reason?.error?.message || '';
+        setResult(`Confirmed ${size - failed.length} of ${size}. ${reason} Check Reports before sending again.`);
+        setBusy(false);
+    };
+
+    return (
+        <>
+            <div className='row'>
+                <select value={symbol} onChange={e => setSymbol(e.target.value)}>
+                    {SYMBOLS.map(x => (
+                        <option key={x}>{x}</option>
+                    ))}
+                </select>
+                <select value={type} onChange={e => setType(e.target.value)}>
+                    {['DIGITOVER', 'DIGITUNDER', 'DIGITEVEN', 'DIGITODD', 'DIGITMATCH', 'DIGITDIFF'].map(x => (
+                        <option key={x}>{x}</option>
+                    ))}
+                </select>
+            </div>
+            <div className='row'>
+                {needsDigit && (
+                    <label>
+                        Digit{' '}
+                        <input type='number' min='0' max='9' value={digit} onChange={e => setDigit(Number(e.target.value))} />
+                    </label>
+                )}
+                <label>
+                    Stake <input type='number' step='0.01' value={stake} onChange={e => setStake(Number(e.target.value))} />
+                </label>
+                <label>
+                    Contracts (1-10){' '}
+                    <input type='number' min='1' max='10' value={count} onChange={e => setCount(Number(e.target.value))} />
+                </label>
+            </div>
+            <button className='on' disabled={busy} onClick={buy}>
+                Buy {size} now (total {total})
+            </button>
+            <p role='status'>{result}</p>
+            <p>All contracts can lose together. Test on a demo account first.</p>
+        </>
+    );
+};
+
+const Risk = () => (
+    <>
+        <h3>Risk Disclaimer</h3>
+        <p>Deriv offers complex derivatives such as options. They may not be suitable for everyone.</p>
+        <p>You may lose some or all of the money you put into a trade. Bots and signals do not guarantee profit.</p>
+        <p>Never trade with borrowed money or money you cannot afford to lose.</p>
+    </>
+);
+
 const ProTools = () => {
     const [tool, setTool] = useState('Analysis');
     return (
         <div className='pro'>
             <style>{CSS}</style>
             <div className='row'>
-                {['Analysis', 'Trading Plan'].map(t => (
+                {['Analysis', 'Bulk Trader', 'Trading Plan', 'Risk Disclaimer'].map(t => (
                     <button key={t} className={t === tool ? 'on' : ''} onClick={() => setTool(t)}>
                         {t}
                     </button>
                 ))}
             </div>
-            {tool === 'Analysis' ? <Analysis /> : <Plan />}
+            {tool === 'Analysis' && <Analysis />}
+            {tool === 'Bulk Trader' && <Bulk />}
+            {tool === 'Trading Plan' && <Plan />}
+            {tool === 'Risk Disclaimer' && <Risk />}
         </div>
     );
 };
