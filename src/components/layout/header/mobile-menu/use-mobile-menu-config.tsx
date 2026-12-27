@@ -23,6 +23,17 @@ type TMenuConfig = {
     isActive?: boolean;
 }[];
 
+const ICONS: Record<string, string> = {
+    Dashboard: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    'Bot Builder': 'M5 8h14v12H5zM12 8V4M9 13v1M15 13v1',
+    'Free Bots': 'M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6c-6 0-4-6 0 0 4-6 6 0 0 0',
+    'Pro Tools': 'M14 6a5 5 0 0 0-6 7l-5 5 3 3 5-5a5 5 0 0 0 7-6l-3 3-3-1-1-3z',
+    Analysis: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
+    'Bulk Trader': 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5',
+    'Trading Plan': 'M5 4h14v17H5zM9 2v4M15 2v4M9 12l2 2 4-4',
+    'Risk Disclaimer': 'M12 3l10 18H2zM12 10v5M12 18v.5',
+};
+
 const useMobileMenuConfig = (
     client?: RootStore['client'],
     onLogout?: () => void,
@@ -37,7 +48,11 @@ const useMobileMenuConfig = (
         const go = (label: string, tab: number, tool?: string) => ({
             as: 'button' as const,
             label,
-            LeftComponent: () => <span style={{ width: 16, textAlign: 'center' as const }}>◆</span>,
+            LeftComponent: () => (
+                <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#22d3ee' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+                    <path d={ICONS[label]} />
+                </svg>
+            ),
             onClick: () => {
                 if (tool) sessionStorage.setItem('pp_tool', tool);
                 store?.dashboard.setActiveTab(tab);
@@ -50,9 +65,10 @@ const useMobileMenuConfig = (
                 go('Dashboard', DBOT_TABS.DASHBOARD),
                 go('Bot Builder', DBOT_TABS.BOT_BUILDER),
                 go('Free Bots', DBOT_TABS.FREE_BOTS),
-                go('Pro Tools', DBOT_TABS.PRO_TOOLS, 'Analysis'),
-                go('Trading Plan', DBOT_TABS.PRO_TOOLS, 'Trading Plan'),
-                go('Bulk Trader', DBOT_TABS.PRO_TOOLS, 'Bulk Trader'),
+                go('Pro Tools', DBOT_TABS.PRO_TOOLS, 'Pro Tools'),
+                go('Analysis', DBOT_TABS.ANALYSIS),
+                go('Trading Plan', DBOT_TABS.TRADING_PLAN),
+                go('Bulk Trader', DBOT_TABS.BULK_TRADER),
                 go('Risk Disclaimer', DBOT_TABS.PRO_TOOLS, 'Risk Disclaimer'),
             ],
             [
