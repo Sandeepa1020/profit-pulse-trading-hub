@@ -2,7 +2,23 @@ import { useEffect, useState } from 'react';
 import { api_base } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 
-const SYMBOLS = ['R_10', 'R_25', 'R_50', 'R_75', 'R_100', '1HZ10V', '1HZ25V', '1HZ50V', '1HZ75V', '1HZ100V'];
+export const MARKETS: Record<string, string> = {
+    'R_10': 'Volatility 10 Index',
+    'R_25': 'Volatility 25 Index',
+    'R_50': 'Volatility 50 Index',
+    'R_75': 'Volatility 75 Index',
+    'R_100': 'Volatility 100 Index',
+    '1HZ10V': 'Volatility 10 (1s) Index',
+    '1HZ25V': 'Volatility 25 (1s) Index',
+    '1HZ50V': 'Volatility 50 (1s) Index',
+    '1HZ75V': 'Volatility 75 (1s) Index',
+    '1HZ100V': 'Volatility 100 (1s) Index',
+    'JD10': 'Jump 10 Index',
+    'JD25': 'Jump 25 Index',
+    'JD50': 'Jump 50 Index',
+    'JD75': 'Jump 75 Index',
+    'JD100': 'Jump 100 Index',
+};
 const CSS = `
 .pro{max-width:72rem;margin:0 auto;padding:1.6rem;height:calc(100vh - 16rem);overflow-y:auto;color:var(--text-general)}
 .pro button,.pro select,.pro input{padding:1rem;border-radius:.8rem;border:1px solid #ffb020;background:transparent;color:inherit;min-width:0}
@@ -12,62 +28,6 @@ const CSS = `
 .pro .bars i{display:block;background:#ffb020;border-radius:.4rem .4rem 0 0}
 .pro table{width:100%;text-align:right;border-collapse:collapse}.pro td,.pro th{padding:.6rem;border-bottom:1px solid #8884}
 `;
-
-const Analysis = () => {
-    const [symbol, setSymbol] = useState('R_100');
-    const [price, setPrice] = useState('Connecting…');
-    const [digits, setDigits] = useState<number[]>([]);
-
-    useEffect(() => {
-        setDigits([]);
-        setPrice('Connecting…');
-        const ws = new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');
-        ws.onopen = () => ws.send(JSON.stringify({ ticks: symbol, subscribe: 1 }));
-        ws.onmessage = event => {
-            const { tick } = JSON.parse(event.data);
-            if (!tick) return;
-            const quote = Number(tick.quote).toFixed(tick.pip_size);
-            setPrice(quote);
-            setDigits(list => [...list, Number(quote.slice(-1))].slice(-120));
-        };
-        ws.onclose = () => setPrice('Disconnected. Pick the market again.');
-        return () => {
-            ws.onclose = null;
-            ws.close();
-        };
-    }, [symbol]);
-
-    const share = (test: (d: number) => boolean) =>
-        digits.length ? ((digits.filter(test).length / digits.length) * 100).toFixed(1) : '0.0';
-
-    return (
-        <>
-            <div className='row'>
-                <select value={symbol} onChange={e => setSymbol(e.target.value)}>
-                    {SYMBOLS.map(s => (
-                        <option key={s}>{s}</option>
-                    ))}
-                </select>
-                <strong>{price}</strong>
-            </div>
-            <div className='bars'>
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => (
-                    <div key={d}>
-                        <i style={{ height: `${Math.min(Number(share(x => x === d)) * 4, 100)}px` }} />
-                        {d}
-                        <br />
-                        {share(x => x === d)}%
-                    </div>
-                ))}
-            </div>
-            <p>
-                Even {share(x => x % 2 === 0)}% | Odd {share(x => x % 2 === 1)}% | Over 4 {share(x => x > 4)}% | Under 5{' '}
-                {share(x => x < 5)}%
-            </p>
-            <p>{digits.length} of 120 ticks. Past digits do not predict the next one.</p>
-        </>
-    );
-};
 
 const Plan = () => {
     const [balance, setBalance] = useState(100);
@@ -161,8 +121,10 @@ const Bulk = () => {
         <>
             <div className='row'>
                 <select value={symbol} onChange={e => setSymbol(e.target.value)}>
-                    {SYMBOLS.map(x => (
-                        <option key={x}>{x}</option>
+                    {Object.entries(MARKETS).map(([code, name]) => (
+                        <option key={code} value={code}>
+                            {name}
+                        </option>
                     ))}
                 </select>
                 <select value={type} onChange={e => setType(e.target.value)}>
@@ -204,27 +166,19 @@ const Risk = () => (
     </>
 );
 
-const ProTools = () => {
-    const [tool, setTool] = useState(() => sessionStorage.getItem('pp_tool') || 'Analysis');
+const ProTools = ({ only }: { only?: 'bulk' | 'plan' }) => {
+    const [risk, setRisk] = useState(() => sessionStorage.getItem('pp_tool') === 'Risk Disclaimer');
     useEffect(() => {
-        const open = (e: Event) => setTool(current => (e as CustomEvent).detail || current);
+        const open = (e: Event) => setRisk((e as CustomEvent).detail === 'Risk Disclaimer');
         window.addEventListener('pp-nav', open);
         return () => window.removeEventListener('pp-nav', open);
     }, []);
     return (
         <div className='pro'>
             <style>{CSS}</style>
-            <div className='row'>
-                {['Analysis', 'Bulk Trader', 'Trading Plan', 'Risk Disclaimer'].map(t => (
-                    <button key={t} className={t === tool ? 'on' : ''} onClick={() => setTool(t)}>
-                        {t}
-                    </button>
-                ))}
-            </div>
-            {tool === 'Analysis' && <Analysis />}
-            {tool === 'Bulk Trader' && <Bulk />}
-            {tool === 'Trading Plan' && <Plan />}
-            {tool === 'Risk Disclaimer' && <Risk />}
+            {only === 'bulk' && <Bulk />}
+            {only === 'plan' && <Plan />}
+            {!only && (risk ? <Risk /> : <p>New pro tools are coming soon.</p>)}
         </div>
     );
 };
