@@ -61,7 +61,7 @@ const useMobileMenuConfig = (
             as: 'button' as const,
             label,
             LeftComponent: () => (
-                <span style={{ display: 'inline-flex', padding: '0.6rem', borderRadius: '1rem', background: 'linear-gradient(135deg,#ff1f55,#ff7a1a)' }}>
+                <span style={{ display: 'inline-flex', marginRight: '1.4rem', padding: '0.6rem', borderRadius: '1rem', background: 'linear-gradient(135deg,#ff1f55,#ff7a1a)' }}>
                 <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#fff' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
                     <path d={ICONS[label]} />
                 </svg>

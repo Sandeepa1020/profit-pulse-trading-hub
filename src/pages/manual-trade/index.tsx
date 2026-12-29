@@ -17,7 +17,16 @@ const CSS = `
 .mt label{display:block;margin-bottom:.8rem}.mt select,.mt input[type=number]{width:100%;padding:1.1rem;border-radius:1rem;border:1px solid var(--border-normal);background:var(--general-main-1);color:inherit}
 .mt .row{display:flex;flex-wrap:wrap;gap:.8rem}.mt button{flex:1;min-width:9rem;padding:1.2rem;border-radius:1.2rem;border:1px solid var(--border-normal);background:transparent;color:inherit;font-weight:700;cursor:pointer}
 .mt button.on,.mt button.go{background:linear-gradient(135deg,#ff1f55,#ff7a1a);color:#fff;border:0}.mt button:disabled{opacity:.5}
+.mt button.card{display:flex;gap:1.4rem;align-items:center;text-align:left;width:100%;border:0;padding:.4rem}
+.mt .icon{flex:none;display:flex;align-items:center;justify-content:center;width:6.4rem;height:6.4rem;border-radius:1.6rem;background:linear-gradient(135deg,#ff1f55,#ff7a1a);color:#fff;font-size:2.8rem}
 `;
+
+const TOOLS = [
+    ['trade', 'Manual Trader', 'Pick a market and method, read the live stats and place one trade.', '↗'],
+    ['scan', 'Signal Scanner', 'Scan every market and trade a past-tick skew with one tap.', '◎'],
+    ['engine', 'Auto Engine', 'Trades for you inside your take profit, stop loss and trade limits.', '⚙'],
+] as const;
+type TTool = 'home' | (typeof TOOLS)[number][0];
 
 const wins = (type: string, digit: number, d: number, price: number, prev: number) =>
     ({
@@ -36,6 +45,7 @@ const chance = (type: string, digit: number) =>
 
 const ManualTrade = () => {
     const { client } = useStore();
+    const [tool, setTool] = useState<TTool>('home');
     const [symbol, setSymbol] = useState('R_100');
     const [method, setMethod] = useState('Even/Odd');
     const [digit, setDigit] = useState(4);
@@ -122,9 +132,33 @@ const ManualTrade = () => {
         </label>
     );
 
+    if (tool === 'home')
+        return (
+            <div className='mt'>
+                <style>{CSS}</style>
+                <h2 style={{ textAlign: 'center' }}>Choose a tool</h2>
+                <p style={{ textAlign: 'center', opacity: 0.7 }}>Live on your Deriv account</p>
+                {TOOLS.map(([id, title, text, icon]) => (
+                    <section key={id}>
+                        <button type='button' className='card' onClick={() => setTool(id)}>
+                            <span className='icon' aria-hidden='true'>{icon}</span>
+                            <span>
+                                <strong>{title}</strong>
+                                <br />
+                                <small>{text}</small>
+                            </span>
+                        </button>
+                    </section>
+                ))}
+            </div>
+        );
+
     return (
         <div className='mt'>
             <style>{CSS}</style>
+            <div className='row' style={{ marginBottom: '1.2rem' }}>
+                <button type='button' onClick={() => setTool('home')}>← All tools</button>
+            </div>
             <section>
                 <label>
                     Market
@@ -149,6 +183,8 @@ const ManualTrade = () => {
                     <input type='checkbox' checked={ask} onChange={e => setAsk(e.target.checked)} /> Confirm before buying
                 </label>
             </section>
+            {tool === 'trade' && (
+                <>
             <section>
                 <h3>Signal</h3>
                 <p>
@@ -171,17 +207,25 @@ const ManualTrade = () => {
                         </button>
                     ))}
                 </div>
-                <p role='status'>{message}</p>
             </section>
+                </>
+            )}
+            <p role='status'>{message}</p>
+            {tool === 'scan' && (
             <Scanner
                 method={method}
                 digit={digit}
                 count={count}
                 evaluate={(prices, pip) => analyse(prices, pip).signal}
-                onPick={setSymbol}
+                onPick={market => {
+                    setSymbol(market);
+                    setTool('trade');
+                }}
                 busy={busy}
                 onTrade={row => buy(row.type, row.name, row.needs, row.symbol)}
             />
+            )}
+            {tool === 'engine' && (
             <Engine
                 signal={signal}
                 stake={stake}
@@ -196,6 +240,7 @@ const ManualTrade = () => {
                     ...(signal?.needs ? { barrier: String(digit) } : {}),
                 }}
             />
+            )}
         </div>
     );
 };

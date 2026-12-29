@@ -37,7 +37,7 @@ const watchDuring = store =>
  * which leads to the same problem we try to solve. So prevTick is isolated
  */
 let prevTick;
-let lastFastTick;
+let lastFastCycle;
 const watchScope = ({ store, stopScope, passScope, passFlag }) => {
     // in case watch is called after stop is fired
     if (store.getState().scope === stopScope) {
@@ -50,10 +50,10 @@ const watchScope = ({ store, stopScope, passScope, passFlag }) => {
             localStorage.getItem('pp_execution') !== 'fast' ||
             state.scope !== passScope ||
             !state[passFlag] ||
-            state.newTick === lastFastTick
+            state.cycle === lastFastCycle
         )
             return false;
-        lastFastTick = state.newTick;
+        lastFastCycle = state.cycle;
         prevTick = state.newTick;
         return true;
     };

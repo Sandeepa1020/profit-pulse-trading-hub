@@ -69,7 +69,12 @@ const StatisticsTile = ({ content, contentClassName, title }: TStatisticsTile) =
     </div>
 );
 
-export const StatisticsSummary = ({
+export const StatControls = observer(() => {
+    const { run_panel } = useStore();
+    return <PauseControls is_clear_disabled={run_panel.is_clear_stat_disabled} onClear={run_panel.onClearStatClick} />;
+});
+
+const StatisticsSummary = ({
     currency,
     is_mobile,
     lost_contracts,
@@ -114,6 +119,7 @@ export const StatisticsSummary = ({
                 })}
             />
         </div>
+            <StatControls />
     </div>
 );
 
@@ -166,7 +172,7 @@ const DrawerContent = ({ active_index, is_drawer_open, active_tour, setActiveTab
 
 const DrawerFooter = ({ is_clear_stat_disabled, onClearStatClick }: TDrawerFooter) => (
     <div className='run-panel__footer'>
-        <PauseControls show_execution={window.innerWidth >= 1280} is_clear_disabled={is_clear_stat_disabled} onClear={onClearStatClick} />
+        {window.innerWidth >= 1280 && <ExecutionToggle />}
     </div>
 );
 

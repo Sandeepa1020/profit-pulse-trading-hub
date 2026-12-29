@@ -1,5 +1,8 @@
 import * as constants from '../constants';
 
+// Counts bot restarts, so fast mode can act once per restart without waiting for a tick.
+let cycle = 0;
+
 const initialState = {
     scope: constants.STOP,
     proposalsReady: false,
@@ -11,6 +14,7 @@ const signal = (state = initialState, action) => {
         case constants.START:
             return {
                 scope: constants.BEFORE_PURCHASE,
+                cycle: ++cycle,
                 proposalsReady: state.proposalsReady,
             };
         case constants.PROPOSALS_READY:

@@ -17,7 +17,7 @@ const MenuHeader = ({ hideLanguageSetting, openLanguageSetting }: TMenuHeader) =
 
     return (
         <div className='mobile-menu__header'>
-            <img src='/logo-pp-word.png' alt='Profit Pulse Pro' style={{ width: '100%', maxWidth: '20rem', height: 'auto', objectFit: 'contain', borderRadius: '0.6rem' }} />
+            <img src='/logo-pp-word.png' alt='Profit Pulse Pro' style={{ width: '100%', maxWidth: '16rem', height: 'auto', objectFit: 'contain', borderRadius: '0.6rem' }} />
             {['menu'].map(name => (
                 <button key={name} type='button' aria-label={name === 'menu' ? 'Customize menu' : 'Risk Disclaimer'} style={{ background: 'none', border: 0, color: 'inherit', fontSize: '2rem', padding: '0.6rem' }} onClick={() => window.dispatchEvent(new Event(`pp:${name}`))}>
                     {name === 'menu' ? '⚙' : '⚠'}
