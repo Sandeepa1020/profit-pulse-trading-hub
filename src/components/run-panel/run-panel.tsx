@@ -69,12 +69,12 @@ const StatisticsTile = ({ content, contentClassName, title }: TStatisticsTile) =
     </div>
 );
 
-export const StatControls = observer(() => {
+const StatControls = observer(() => {
     const { run_panel } = useStore();
     return <PauseControls is_clear_disabled={run_panel.is_clear_stat_disabled} onClear={run_panel.onClearStatClick} />;
 });
 
-const StatisticsSummary = ({
+export const StatisticsSummary = ({
     currency,
     is_mobile,
     lost_contracts,
