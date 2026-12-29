@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "name": "Under 7",
+    "note": "Load our this bot",
+    "tier": "Free",
+    "file": "bot-1798511180848.xml",
+    "category": "Over/Under",
+    "badge": "New Release",
+    "video": "",
+    "released": true,
+    "download": false
+  }
+]
