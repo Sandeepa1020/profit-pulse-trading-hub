@@ -161,7 +161,6 @@ export default class RunPanelStore {
     };
 
     onRunButtonClick = async () => {
-        Object.assign(window, { ppPaused: false, ppEpoch: ((window as any).ppEpoch || 0) + 1 });
         let timer_counter = 1;
         if (window.sendRequestsStatistic) {
             performance.clearMeasures();
@@ -219,7 +218,6 @@ export default class RunPanelStore {
     };
 
     onStopButtonClick = () => {
-        Object.assign(window, { ppPaused: false, ppEpoch: ((window as any).ppEpoch || 0) + 1 });
         this.is_contract_buying_in_progress = false;
         const { is_multiplier } = this.root_store.summary_card;
 

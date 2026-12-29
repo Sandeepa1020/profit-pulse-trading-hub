@@ -1,4 +1,3 @@
-import { useEffect as usePpEffect } from 'react';
 // @ts-nocheck — vendored bot code with known upstream type gaps; see AGENTS.md
 // Updated to use brand configuration for mobile menu elements visibility
 // Controls language settings and theme toggle via brand.config.json
@@ -56,11 +55,6 @@ const MobileMenu = ({ onLogout }: TMobileMenuProps) => {
         // close button or by clicking outside.
         if (isLanguageSettingVisible) hideModal();
     };
-
-    usePpEffect(() => {
-        window.addEventListener('pp-nav', closeDrawer);
-        return () => window.removeEventListener('pp-nav', closeDrawer);
-    });
 
     const openSubmenu = (submenu: string) => setActiveSubmenu(submenu);
     const closeSubmenu = () => setActiveSubmenu(null);

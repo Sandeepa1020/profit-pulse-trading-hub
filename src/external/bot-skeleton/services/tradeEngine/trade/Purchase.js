@@ -16,21 +16,6 @@ export default Engine =>
                 return Promise.resolve();
             }
 
-            // Profit Pulse pause: hold the next purchase. Run or Stop cancels the held purchase.
-            if (window.ppPaused) {
-                const epoch = window.ppEpoch || 0;
-                return new Promise((resolve, reject) => {
-                    const timer = setInterval(() => {
-                        if ((window.ppEpoch || 0) !== epoch) {
-                            clearInterval(timer);
-                        } else if (!window.ppPaused) {
-                            clearInterval(timer);
-                            Promise.resolve(this.purchase(contract_type)).then(resolve, reject);
-                        }
-                    }, 200);
-                });
-            }
-
             const onSuccess = response => {
                 // Don't unnecessarily send a forget request for a purchased contract.
                 const { buy } = response;

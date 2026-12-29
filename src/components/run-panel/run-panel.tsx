@@ -10,7 +10,6 @@ import Money from '@/components/shared_ui/money';
 import Tabs from '@/components/shared_ui/tabs';
 import Text from '@/components/shared_ui/text';
 import Summary from '@/components/summary';
-import PauseControls, { ExecutionToggle } from './pause-controls';
 import TradeAnimation from '@/components/trade-animation';
 import Transactions from '@/components/transactions';
 import { DBOT_TABS } from '@/constants/bot-contents';
@@ -69,11 +68,6 @@ const StatisticsTile = ({ content, contentClassName, title }: TStatisticsTile) =
     </div>
 );
 
-const StatControls = observer(() => {
-    const { run_panel } = useStore();
-    return <PauseControls is_clear_disabled={run_panel.is_clear_stat_disabled} onClear={run_panel.onClearStatClick} />;
-});
-
 export const StatisticsSummary = ({
     currency,
     is_mobile,
@@ -119,7 +113,6 @@ export const StatisticsSummary = ({
                 })}
             />
         </div>
-            <StatControls />
     </div>
 );
 
@@ -172,7 +165,18 @@ const DrawerContent = ({ active_index, is_drawer_open, active_tour, setActiveTab
 
 const DrawerFooter = ({ is_clear_stat_disabled, onClearStatClick }: TDrawerFooter) => (
     <div className='run-panel__footer'>
-        {window.innerWidth >= 1280 && <ExecutionToggle />}
+        <Button
+            id='db-run-panel__clear-button'
+            className='run-panel__footer-button'
+            disabled={is_clear_stat_disabled}
+            onClick={onClearStatClick}
+            has_effect
+            secondary
+        >
+            <span>
+                <Localize i18n_default_text='Reset' />
+            </span>
+        </Button>
     </div>
 );
 
@@ -180,7 +184,7 @@ const MobileDrawerFooter = () => {
     return (
         <div className='controls__section'>
             <div className='controls__buttons'>
-                <TradeAnimation className='controls__animation' should_show_overlay middle={<ExecutionToggle />} />
+                <TradeAnimation className='controls__animation' should_show_overlay />
             </div>
         </div>
     );
@@ -320,8 +324,8 @@ const RunPanel = observer(() => {
                         'run-panel__container--tour-active': isDesktop && active_tour,
                     })}
                     contentClassName='run-panel__content'
-                    header={null}
-                    footer={footer}
+                    header={header}
+                    footer={isDesktop && footer}
                     is_open={is_drawer_open}
                     toggleDrawer={toggleDrawer}
                     width={366}

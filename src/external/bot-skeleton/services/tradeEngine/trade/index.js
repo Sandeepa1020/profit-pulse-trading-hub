@@ -37,36 +37,15 @@ const watchDuring = store =>
  * which leads to the same problem we try to solve. So prevTick is isolated
  */
 let prevTick;
-let lastFastCycle;
 const watchScope = ({ store, stopScope, passScope, passFlag }) => {
     // in case watch is called after stop is fired
     if (store.getState().scope === stopScope) {
         return Promise.resolve(false);
     }
-    // Profit Pulse fast mode: buy on the current tick as soon as the bot is ready, at most once per tick.
-    const tryFast = state => {
-        if (
-            passScope !== constants.BEFORE_PURCHASE ||
-            localStorage.getItem('pp_execution') !== 'fast' ||
-            state.scope !== passScope ||
-            !state[passFlag] ||
-            state.cycle === lastFastCycle
-        )
-            return false;
-        lastFastCycle = state.cycle;
-        prevTick = state.newTick;
-        return true;
-    };
-    if (tryFast(store.getState())) return Promise.resolve(true);
     return new Promise(resolve => {
         const unsubscribe = store.subscribe(() => {
             const newState = store.getState();
 
-            if (tryFast(newState)) {
-                unsubscribe();
-                resolve(true);
-                return;
-            }
             if (newState.newTick === prevTick) return;
             prevTick = newState.newTick;
 
