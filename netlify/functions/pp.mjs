@@ -20,7 +20,14 @@ export default async req => {
     const tierOf = b => b.tier || 'Premium';
     const site = getStore({ name: 'pp-site', consistency: 'strong' });
     if (body.action === 'site') return reply({ site: (await site.get('settings', { type: 'json' })) || {} });
-    if (body.action === 'bots') return reply({ bots: (await all(bots)).filter(b => tierOf(b) !== 'Premium') });
+    if (body.action === 'bots') {
+        const every = await all(bots);
+        // Premium bots are listed without their XML; only a valid code returns the XML.
+        const locked = every
+            .filter(b => tierOf(b) === 'Premium')
+            .map(({ id, name, note, category, method }) => ({ id, name, note, category, method, tier: 'Premium', locked: true }));
+        return reply({ bots: every.filter(b => tierOf(b) !== 'Premium'), locked });
+    }
 
     if (body.action === 'redeem') {
         const id = String(body.code || '').trim().toUpperCase();

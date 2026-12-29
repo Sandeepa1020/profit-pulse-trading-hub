@@ -1,4 +1,4 @@
-import { ComponentProps, ReactNode, useMemo } from 'react';
+import { ComponentProps, ReactNode, useEffect, useMemo, useState } from 'react';
 import { DBOT_TABS } from '@/constants/bot-contents';
 import { useStore } from '@/hooks/useStore';
 import useThemeSwitcher from '@/hooks/useThemeSwitcher';
@@ -31,6 +31,7 @@ const ICONS: Record<string, string> = {
     Analysis: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
     'Bulk Trader': 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5',
     'Trading Plan': 'M5 4h14v17H5zM9 2v4M15 2v4M9 12l2 2 4-4',
+    'Manual Trade': 'M7 17L17 7M9 7h8v8M5 21h14',
     'Risk Disclaimer': 'M12 3l10 18H2zM12 10v5M12 18v.5',
 };
 
@@ -46,15 +47,24 @@ const useMobileMenuConfig = (
     const store = useStore();
     const { is_dark_mode_on, toggleTheme } = useThemeSwitcher();
 
+    const [version, setVersion] = useState(0);
+    useEffect(() => {
+        const changed = () => setVersion(v => v + 1);
+        window.addEventListener('pp:menu-changed', changed);
+        return () => window.removeEventListener('pp:menu-changed', changed);
+    }, []);
+
     const menuConfig = useMemo((): TMenuConfig[] => {
 
         const go = (label: string, tab: number, tool?: string) => ({
             as: 'button' as const,
             label,
             LeftComponent: () => (
-                <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#22d3ee' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+                <span style={{ display: 'inline-flex', padding: '0.6rem', borderRadius: '1rem', background: 'linear-gradient(135deg,#ff1f55,#ff7a1a)' }}>
+                <svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#fff' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
                     <path d={ICONS[label]} />
                 </svg>
+                </span>
             ),
             onClick: () => {
                 if (tool) sessionStorage.setItem('pp_tool', tool);
@@ -63,8 +73,29 @@ const useMobileMenuConfig = (
             },
         });
 
+        // The user's saved menu order and the tabs hidden from the admin panel.
+        const arrange = (items: ReturnType<typeof go>[]) => {
+            let saved: { id: string; on: boolean }[] = [];
+            try {
+                saved = JSON.parse(localStorage.getItem(`pp_menu_${client?.loginid || 'guest'}`) || '[]');
+            } catch {
+                saved = [];
+            }
+            const hidden: string[] = (window as any).ppHidden || [];
+            const idOf = (label: unknown) =>
+                label === 'Dashboard' ? 'id-dbot-dashboard' : `id-${String(label).toLowerCase().replace(/ /g, '-')}`;
+            const rank = (label: unknown) => {
+                const i = saved.findIndex(s => s.id === idOf(label));
+                return i < 0 ? 100 : i;
+            };
+            return items
+                .filter(item => !hidden.includes(idOf(item.label)) && saved.find(s => s.id === idOf(item.label))?.on !== false)
+                .sort((a, b) => rank(a.label) - rank(b.label));
+        };
+
         return [
             [
+                ...arrange([
                 go('Dashboard', DBOT_TABS.DASHBOARD),
                 go('Bot Builder', DBOT_TABS.BOT_BUILDER),
                 go('Free Bots', DBOT_TABS.FREE_BOTS),
@@ -72,12 +103,11 @@ const useMobileMenuConfig = (
                 go('Analysis', DBOT_TABS.ANALYSIS),
                 go('Trading Plan', DBOT_TABS.TRADING_PLAN),
                 go('Bulk Trader', DBOT_TABS.BULK_TRADER),
+                go('Manual Trade', DBOT_TABS.MANUAL_TRADE),
+                ]),
                 {
                     ...go('Risk Disclaimer', DBOT_TABS.DASHBOARD),
-                    onClick: () =>
-                        window.alert(
-                            'Risk Disclaimer\n\nDeriv offers complex derivatives. You may lose some or all of your money. Bots and analysis do not guarantee profit. Never trade with borrowed money or money you cannot afford to lose.'
-                        ),
+                    onClick: () => window.dispatchEvent(new Event('pp:risk')),
                 },
                 ...Object.entries(SOCIAL)
                     .filter(([, url]) => url)
@@ -124,7 +154,7 @@ const useMobileMenuConfig = (
                     },
             ].filter(Boolean) as TMenuConfig,
         ].filter(section => section.length > 0);
-    }, [
+    }, [version, 
         client,
         store,
         onLogout,

@@ -3,6 +3,7 @@ import { api_base } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 import { MARKETS } from '../pro-tools';
 import Engine from './engine';
+import Scanner from './scanner';
 
 const METHODS: Record<string, [string, string, string][]> = {
     'Even/Odd': [['DIGITEVEN', 'Even', ''], ['DIGITODD', 'Odd', '']],
@@ -74,14 +75,18 @@ const ManualTrade = () => {
         };
     }, [symbol]);
 
-    const recent = feed.prices.slice(-count - 1);
-    const sides = METHODS[method].map(([type, name, needs]) => {
-        const hits = recent.slice(1).filter((p, i) => wins(type, digit, Number(p.toFixed(feed.pip).slice(-1)), p, recent[i])).length;
-        const seen = recent.length > 1 ? (hits / (recent.length - 1)) * 100 : 0;
-        const natural = chance(type, digit);
-        return { type, name, needs, seen, natural, lead: seen - natural };
-    });
-    const signal = recent.length > 20 ? [...sides].filter(s => s.natural > 0).sort((a, b) => b.lead - a.lead)[0] : undefined;
+    const analyse = (prices: number[], pip: number) => {
+        const recent = prices.slice(-count - 1);
+        const sides = METHODS[method].map(([type, name, needs]) => {
+            const hits = recent.slice(1).filter((p, i) => wins(type, digit, Number(p.toFixed(pip).slice(-1)), p, recent[i])).length;
+            const seen = recent.length > 1 ? (hits / (recent.length - 1)) * 100 : 0;
+            const natural = chance(type, digit);
+            return { type, name, needs, seen, natural, lead: seen - natural };
+        });
+        const signal = recent.length > 20 ? [...sides].filter(s => s.natural > 0).sort((a, b) => b.lead - a.lead)[0] : undefined;
+        return { recent, sides, signal };
+    };
+    const { recent, sides, signal } = analyse(feed.prices, feed.pip);
 
     const buy = async (type: string, name: string, needs: string) => {
         const api = api_base.api;
@@ -168,6 +173,13 @@ const ManualTrade = () => {
                 </div>
                 <p role='status'>{message}</p>
             </section>
+            <Scanner
+                method={method}
+                digit={digit}
+                count={count}
+                evaluate={(prices, pip) => analyse(prices, pip).signal}
+                onPick={setSymbol}
+            />
             <Engine
                 signal={signal}
                 stake={stake}

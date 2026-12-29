@@ -9,7 +9,7 @@ import reverse from '@/xml/reverse_martingale.xml';
 import Premium from './premium';
 import './free-bots.scss';
 
-type TBot = { name: string; tier: string; note: string; xml?: string; file?: string; released?: boolean; download?: boolean; category?: string; method?: string; id?: string; badge?: string; video?: string };
+type TBot = { name: string; tier: string; note: string; xml?: string; file?: string; released?: boolean; download?: boolean; category?: string; method?: string; id?: string; badge?: string; video?: string; locked?: boolean };
 
 const BUILT_IN: TBot[] = [
     { name: 'Martingale', tier: 'Free', note: 'Raises the stake after a loss. Losses can grow fast.', xml: martingale },
@@ -35,11 +35,15 @@ const FreeBots = () => {
     }, []);
 
     const [online, setOnline] = useState<TBot[]>([]);
+    const [locked, setLocked] = useState<TBot[]>([]);
     useEffect(() => {
         const refresh = () =>
             fetch('/api/pp', { method: 'POST', body: JSON.stringify({ action: 'bots' }) })
                 .then(r => r.json())
-                .then(data => setOnline(data.bots || []))
+                .then(data => {
+                    setOnline(data.bots || []);
+                    setLocked(data.locked || []);
+                })
                 .catch(() => {});
         refresh();
         const timer = setInterval(refresh, 30000);
@@ -47,6 +51,12 @@ const FreeBots = () => {
     }, []);
 
     const open = async (bot: TBot) => {
+        if (bot.locked) {
+            setError(`${bot.name} is locked. Enter your active PPP ID and press Unlock premium.`);
+            document.getElementById('pp-code')?.scrollIntoView({ block: 'center' });
+            document.getElementById('pp-code')?.focus();
+            return;
+        }
         try {
             setError('');
             let xml = bot.xml;
@@ -70,7 +80,7 @@ const FreeBots = () => {
         }
     };
 
-    const list = [...BUILT_IN, ...extra, ...online, ...premium].filter(
+    const list = [...BUILT_IN, ...extra, ...online, ...premium, ...locked.filter(l => !premium.some(p => p.id === l.id))].filter(
         b =>
             b.tier === tier &&
             b.released !== false &&
@@ -79,7 +89,7 @@ const FreeBots = () => {
     );
 
     return (
-        <div className='free-bots'>
+        <div className='free-bots' data-tier={tier}>
             <h2>Profit Pulse bots</h2>
             <div className='free-bots__tiers'>
                 {['Free', 'Premium', 'Bot Store'].map(t => (
@@ -110,7 +120,10 @@ const FreeBots = () => {
             {list.map(bot => (
                 <button key={bot.id || bot.name} className='free-bots__card' onClick={() => open(bot)}>
                     {bot.badge && <em>{bot.badge}</em>}
-                    <strong>{bot.name}</strong>
+                    <strong>
+                        {bot.locked ? '🔒 ' : ''}
+                        {bot.name}
+                    </strong>
                     <span>{bot.note}</span>
                     {bot.method && <span>Method: {bot.method}</span>}
                 </button>

@@ -58,3 +58,25 @@
     &__tiers, &__chips { flex-wrap: wrap; }
     @media (min-width: 900px) { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.2rem; align-content: start;
         > :not(.free-bots__card) { grid-column: 1 / -1; } } }
+
+.free-bots {
+    .free-bots__tiers:first-of-type { padding: 0.6rem; border-radius: 1.6rem; background: var(--general-section-1); border: 1px solid var(--border-normal); }
+    .free-bots__tiers button { border: 0; border-radius: 1.2rem; font-weight: 700; }
+    .free-bots__tiers button.is-active { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
+    .free-bots__card { border-radius: 2rem; box-shadow: 0 0.8rem 2.4rem #0004; transition: transform 0.15s ease; }
+    .free-bots__card:hover, .free-bots__card:focus-visible { transform: translateY(-2px); }
+
+    &[data-tier='Free'] .free-bots__card { background: linear-gradient(135deg, #f46a6a, #c81e1e); }
+    &[data-tier='Bot Store'] {
+        .free-bots__tiers button.is-active { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+        .free-bots__card { background: linear-gradient(135deg, #a855f7, #6b21a8); }
+    }
+    &[data-tier='Premium'] {
+        .free-bots__tiers button.is-active { background: linear-gradient(135deg, #f6d37a, #c8961e); color: #1a1405; }
+        .free-bots__card { background: radial-gradient(circle at top right, #5a4a22, #131a2b 60%); border: 1px solid #e8c268; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .free-bots .free-bots__card { transition: none; transform: none; }
+}

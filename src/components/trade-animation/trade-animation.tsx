@@ -18,10 +18,11 @@ import './run-panel-tooltip.scss';
 
 type TTradeAnimation = {
     className?: string;
+    middle?: React.ReactNode;
     should_show_overlay?: boolean;
 };
 
-const TradeAnimation = observer(({ className, should_show_overlay }: TTradeAnimation) => {
+const TradeAnimation = observer(({ className, should_show_overlay, middle }: TTradeAnimation) => {
     const { dashboard, run_panel, summary_card, blockly_store } = useStore();
     const { active_tab } = dashboard;
     const { has_active_bot, has_saved_bots } = blockly_store;
@@ -216,6 +217,7 @@ const TradeAnimation = observer(({ className, should_show_overlay }: TTradeAnima
                     {button_props.text}
                 </Button>
             )}
+            {middle}
             <div
                 className={classNames('animation__container', className, {
                     'animation--running': contract_stage > 0,

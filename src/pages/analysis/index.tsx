@@ -25,6 +25,14 @@ const CSS = `
 .an .digits div{border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;padding:0}
 .an .tape span{border-radius:50%}
 @media(max-width:600px){.an{padding:.8rem}.an .grid{grid-template-columns:1fr}}
+.an .live{text-align:center;grid-column:1/-1;font-variant-numeric:tabular-nums}
+.an .live-price{display:flex;justify-content:center;align-items:center;gap:.6rem;font-size:clamp(2.4rem,8vw,4rem);font-weight:800;margin:1rem 0}
+.an .live-price b{display:inline-flex;justify-content:center;align-items:center;width:1.7em;height:1.7em;border-radius:50%;background:linear-gradient(135deg,#ff1f55,#ff7a1a);color:#fff;box-shadow:0 0 2.4rem #ff1f5588;animation:pp-pop .25s ease-out}
+.an .live-strip{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
+.an .live-strip span{width:2.6rem;height:2.6rem;line-height:2.6rem;border-radius:50%;color:#fff;font-weight:700}
+.an .live-strip .even{background:#0f9d6e}.an .live-strip .odd{background:#7e3ff2}
+@keyframes pp-pop{from{transform:scale(.7)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.an .live-price b{animation:none}}
 `;
 const last = (price: number, pip: number) => Number(price.toFixed(pip).slice(-1));
 const stats = (d: TData) => {
@@ -131,6 +139,25 @@ const Analysis = () => {
                 ))}
             </select>
             <div className='grid'>
+                <section className='live' aria-label='Live last digit'>
+                    <small>{MARKETS[symbol as keyof typeof MARKETS]} · {online ? '● LIVE' : 'Reconnecting…'}</small>
+                    {current && online && total > 0 ? (
+                        <>
+                            <div className='live-price'>
+                                {current.prices[current.prices.length - 1].toFixed(current.pip).slice(0, -1)}
+                                <b key={current.prices.length + '-' + current.prices[current.prices.length - 1]}>{digits[total - 1]}</b>
+                            </div>
+                            <div className='live-strip'>
+                                {digits.slice(-12).map((d, n) => (
+                                    <span key={n} className={d % 2 ? 'odd' : 'even'}>{d}</span>
+                                ))}
+                            </div>
+                            <small>{digits[total - 1] % 2 ? 'Odd' : 'Even'} · {digits[total - 1] > barrier ? 'Over' : digits[total - 1] < barrier ? 'Under' : 'Equals'} {barrier}</small>
+                        </>
+                    ) : (
+                        <div className='live-price'>Waiting for ticks…</div>
+                    )}
+                </section>
                 <section>
                     <h3>
                         {online ? '🟢' : '🔴'} {current ? current.prices.at(-1)?.toFixed(current.pip) : 'Loading…'}

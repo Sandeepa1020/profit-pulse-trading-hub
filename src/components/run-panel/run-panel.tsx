@@ -10,7 +10,7 @@ import Money from '@/components/shared_ui/money';
 import Tabs from '@/components/shared_ui/tabs';
 import Text from '@/components/shared_ui/text';
 import Summary from '@/components/summary';
-import PauseControls from './pause-controls';
+import PauseControls, { ExecutionToggle } from './pause-controls';
 import TradeAnimation from '@/components/trade-animation';
 import Transactions from '@/components/transactions';
 import { DBOT_TABS } from '@/constants/bot-contents';
@@ -166,7 +166,7 @@ const DrawerContent = ({ active_index, is_drawer_open, active_tour, setActiveTab
 
 const DrawerFooter = ({ is_clear_stat_disabled, onClearStatClick }: TDrawerFooter) => (
     <div className='run-panel__footer'>
-        <PauseControls is_clear_disabled={is_clear_stat_disabled} onClear={onClearStatClick} />
+        <PauseControls show_execution={window.innerWidth >= 1280} is_clear_disabled={is_clear_stat_disabled} onClear={onClearStatClick} />
     </div>
 );
 
@@ -174,7 +174,7 @@ const MobileDrawerFooter = () => {
     return (
         <div className='controls__section'>
             <div className='controls__buttons'>
-                <TradeAnimation className='controls__animation' should_show_overlay />
+                <TradeAnimation className='controls__animation' should_show_overlay middle={<ExecutionToggle />} />
             </div>
         </div>
     );
@@ -315,7 +315,7 @@ const RunPanel = observer(() => {
                     })}
                     contentClassName='run-panel__content'
                     header={header}
-                    footer={isDesktop && footer}
+                    footer={footer}
                     is_open={is_drawer_open}
                     toggleDrawer={toggleDrawer}
                     width={366}

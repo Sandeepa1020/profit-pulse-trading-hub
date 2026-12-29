@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '@/hooks/useStore';
 
 type TItem = { id: string; on: boolean };
@@ -32,6 +32,12 @@ const MenuCustomizer = () => {
     const [draft, setDraft] = useState<TItem[] | null>(null);
     const items = read(key);
 
+    useEffect(() => {
+        const show = () => setDraft(read(key));
+        window.addEventListener('pp:menu', show);
+        return () => window.removeEventListener('pp:menu', show);
+    }, [key]);
+
     const move = (index: number, step: number) => {
         const next = [...(draft as TItem[])];
         [next[index], next[index + step]] = [next[index + step], next[index]];
@@ -45,16 +51,17 @@ const MenuCustomizer = () => {
         }
         setDraft(null);
         setVersion(v => v + 1);
+        window.dispatchEvent(new Event('pp:menu-changed'));
     };
 
     return (
         <>
             <style>{items.map((item, i) => `li#${item.id}{order:${i}${item.on ? '' : ';display:none !important'}}`).join('')}</style>
-            <button type='button' style={{ ...button, position: 'fixed', left: '1rem', bottom: '13rem', zIndex: 5 }} onClick={() => setDraft(items)}>
+            {window.innerWidth >= 1280 && <button type='button' style={{ ...button, position: 'fixed', left: '1rem', bottom: '13rem', zIndex: 5 }} onClick={() => setDraft(items)}>
                 ☰ Menu
-            </button>
+            </button>}
             {draft && (
-                <div role='dialog' aria-modal='true' aria-label='Customize your menu' style={{ position: 'fixed', inset: 0, background: '#000b', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+                <div role='dialog' aria-modal='true' aria-label='Customize your menu' style={{ position: 'fixed', inset: 0, background: '#000b', zIndex: 100000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
                     <div style={{ background: 'var(--general-main-1)', color: 'var(--text-general)', borderRadius: '2rem', padding: '2rem', width: '100%', maxWidth: '50rem', maxHeight: '90vh', overflowY: 'auto' }}>
                         <h2>Customize your menu</h2>
                         <p>Saved for this account on this device</p>

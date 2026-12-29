@@ -30,7 +30,8 @@ const Premium = ({ onBots }: { onBots: (bots: TPremium[]) => void }) => {
         <>
             <input
                 className='free-bots__search'
-                placeholder='PP code'
+                id='pp-code'
+                placeholder='PPP ID'
                 value={code}
                 onChange={e => setCode(e.target.value.trim().toUpperCase())}
             />
