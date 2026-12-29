@@ -4,11 +4,12 @@ import { useStore } from '@/hooks/useStore';
 
 const style = {
     flex: 1,
-    padding: '1.2rem',
+    minHeight: '4.8rem',
     borderRadius: '1.4rem',
     border: '1px solid var(--border-normal)',
     background: 'var(--general-section-1)',
-    color: 'inherit',
+    color: 'var(--text-general)',
+    fontSize: '1.6rem',
     fontWeight: 700,
     cursor: 'pointer',
 };
@@ -43,26 +44,14 @@ const PauseControls = observer(({ is_clear_disabled, onClear, show_execution }: 
     const [, refresh] = useState(0);
     const paused = !!(window as any).ppPaused && run_panel.is_running;
 
+    const in_transactions = run_panel.active_index === 1;
+    if (!in_transactions && !show_execution) return null;
+
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.8rem', width: '100%', marginBottom: '0.8rem' }}>
-            <label style={{ flexBasis: '100%', display: 'flex', gap: '0.8rem', alignItems: 'center' }}>
-                Daily loss limit
-                <input
-                    type='number'
-                    min='0'
-                    placeholder='Off'
-                    defaultValue={localStorage.getItem('pp_limit') || ''}
-                    onChange={e => localStorage.setItem('pp_limit', e.target.value)}
-                    style={{ ...style, width: '8rem', minWidth: 0 }}
-                />
-                <input
-                    type='checkbox'
-                    defaultChecked={localStorage.getItem('pp_sound') !== 'off'}
-                    onChange={e => localStorage.setItem('pp_sound', e.target.checked ? 'on' : 'off')}
-                />
-                Sound
-            </label>
             {show_execution && <ExecutionToggle />}
+            {in_transactions && (
+                <>
             <button
                 style={style}
                 disabled={!run_panel.is_running}
@@ -76,6 +65,8 @@ const PauseControls = observer(({ is_clear_disabled, onClear, show_execution }: 
             <button style={style} disabled={is_clear_disabled} onClick={onClear}>
                 Reset
             </button>
+                </>
+            )}
         </div>
     );
 });

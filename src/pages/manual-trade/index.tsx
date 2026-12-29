@@ -88,11 +88,11 @@ const ManualTrade = () => {
     };
     const { recent, sides, signal } = analyse(feed.prices, feed.pip);
 
-    const buy = async (type: string, name: string, needs: string) => {
+    const buy = async (type: string, name: string, needs: string, market = symbol) => {
         const api = api_base.api;
         if (!client.is_logged_in || !api) return setMessage('Log in with Deriv first.');
         if (!(stake > 0)) return setMessage('Enter a stake.');
-        if (ask && !window.confirm(`Buy ${name} for ${stake} ${client.currency} on ${client.loginid}?`)) return;
+        if (ask && !window.confirm(`Buy ${name} on ${MARKETS[market as keyof typeof MARKETS]} for ${stake} ${client.currency} on ${client.loginid}?`)) return;
         setBusy(true);
         setMessage('Sending…');
         try {
@@ -104,7 +104,7 @@ const ManualTrade = () => {
                 currency: client.currency,
                 duration,
                 duration_unit: 't',
-                underlying_symbol: symbol,
+                underlying_symbol: market,
                 ...(needs ? { barrier: String(digit) } : {}),
             })) as any;
             await api.send({ buy: proposal.id, price: Number(proposal.ask_price) });
@@ -179,6 +179,8 @@ const ManualTrade = () => {
                 count={count}
                 evaluate={(prices, pip) => analyse(prices, pip).signal}
                 onPick={setSymbol}
+                busy={busy}
+                onTrade={row => buy(row.type, row.name, row.needs, row.symbol)}
             />
             <Engine
                 signal={signal}

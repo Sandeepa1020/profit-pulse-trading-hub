@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { THEME_CSS } from './theme';
+import { THEME_CSS, themeCss } from './theme';
 import { setPreviewAppName, setPreviewLogo } from '@/utils/live-branding-store';
 
-type TSite = { notice?: string; hidden?: string[]; name?: string; logo?: string; accent?: string };
+type TSite = { theme?: string; notice?: string; hidden?: string[]; name?: string; logo?: string; accent?: string };
 const RISKS = [
     ['Complex products', 'Deriv offers options and contracts for difference (CFDs). They may not be suitable for everyone.'],
     ['Loss of capital', 'You may lose some or all of the money you put into a trade.'],
@@ -45,7 +45,7 @@ const SiteControls = () => {
     return (
         <>
             <style>{`.animation__run-button,.animation__stop-button{background:linear-gradient(135deg,#ff1f55,#ff7a1a)!important;border-radius:1.4rem!important;border:0!important}.controls__buttons .animation__wrapper{gap:.8rem}.controls__buttons .animation__container{border-radius:1.4rem;min-width:0}`}</style>
-            <style>{THEME_CSS}</style>
+            <style>{THEME_CSS + themeCss(site.theme)}</style>
             {!!site.hidden?.length && <style>{site.hidden.map(id => `#${id}{display:none !important}`).join('')}</style>}
             {site.accent && (
                 <style>{`.pro .on,.an button.on,.mt button.on,.mt button.go,.pro h2,.pro .bars i{background:${site.accent} !important}.an h3{border-color:${site.accent} !important}.dc-tabs__active{border-bottom-color:${site.accent} !important}`}</style>

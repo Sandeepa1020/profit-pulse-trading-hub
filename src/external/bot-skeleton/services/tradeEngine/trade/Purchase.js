@@ -2,7 +2,6 @@ import { LogTypes } from '../../../constants/messages';
 import { api_base } from '../../api/api-base';
 import { contractStatus, info, log } from '../utils/broadcast';
 import { doUntilDone, getUUID, recoverFromError, tradeOptionToBuy } from '../utils/helpers';
-import { limitReached, watchResults } from './pp-guard';
 import { purchaseSuccessful } from './state/actions';
 import { BEFORE_PURCHASE } from './state/constants';
 
@@ -15,12 +14,6 @@ export default Engine =>
             // Prevent calling purchase twice
             if (this.store.getState().scope !== BEFORE_PURCHASE) {
                 return Promise.resolve();
-            }
-
-            watchResults(this.accountInfo?.loginid);
-            if (limitReached()) {
-                if (!window.ppPaused) window.alert('Daily loss limit reached. Press Stop.');
-                window.ppPaused = true;
             }
 
             // Profit Pulse pause: hold the next purchase. Run or Stop cancels the held purchase.

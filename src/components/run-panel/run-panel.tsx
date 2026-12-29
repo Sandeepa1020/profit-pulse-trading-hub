@@ -314,7 +314,7 @@ const RunPanel = observer(() => {
                         'run-panel__container--tour-active': isDesktop && active_tour,
                     })}
                     contentClassName='run-panel__content'
-                    header={header}
+                    header={null}
                     footer={footer}
                     is_open={is_drawer_open}
                     toggleDrawer={toggleDrawer}

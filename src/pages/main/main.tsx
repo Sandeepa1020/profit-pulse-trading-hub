@@ -43,6 +43,8 @@ import ProTools from '../pro-tools';
 import Analysis from '../analysis';
 import ManualTrade from '../manual-trade';
 import SiteControls from './site-controls';
+import TabIcon from './tab-icon';
+import Reports from './reports';
 import MenuCustomizer from './menu-customizer';
 import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
@@ -458,22 +460,22 @@ const AppWrapper = observer(() => {
                                     </Suspense>
                                 </div>
                             </div>
-                            <div label={<>Free Bots</>} id='id-free-bots'>
+                            <div label={<><TabIcon name='Free Bots' />Free Bots</>} id='id-free-bots'>
                                 <FreeBots />
                             </div>
-                            <div label={<>Pro Tools</>} id='id-pro-tools'>
+                            <div label={<><TabIcon name='Pro Tools' />Pro Tools</>} id='id-pro-tools'>
                                 {active_tab === DBOT_TABS.PRO_TOOLS && <ProTools />}
                             </div>
-                            <div label={<>Analysis</>} id='id-analysis'>
+                            <div label={<><TabIcon name='Analysis' />Analysis</>} id='id-analysis'>
                                 {active_tab === DBOT_TABS.ANALYSIS && <Analysis />}
                             </div>
-                            <div label={<>Bulk Trader</>} id='id-bulk-trader'>
+                            <div label={<><TabIcon name='Bulk Trader' />Bulk Trader</>} id='id-bulk-trader'>
                                 {active_tab === DBOT_TABS.BULK_TRADER && <ProTools only='bulk' />}
                             </div>
-                            <div label={<>Trading Plan</>} id='id-trading-plan'>
+                            <div label={<><TabIcon name='Trading Plan' />Trading Plan</>} id='id-trading-plan'>
                                 {active_tab === DBOT_TABS.TRADING_PLAN && <ProTools only='plan' />}
                             </div>
-                            <div label={<>Manual Trade</>} id='id-manual-trade'>
+                            <div label={<><TabIcon name='Manual Trade' />Manual Trade</>} id='id-manual-trade'>
                                 {active_tab === DBOT_TABS.MANUAL_TRADE && <ManualTrade />}
                             </div>
                         </Tabs>
@@ -482,6 +484,7 @@ const AppWrapper = observer(() => {
                 </div>
             </div>
             <SiteControls />
+            <Reports />
             <MenuCustomizer />
             <DesktopWrapper>
                 <div className='main__run-strategy-wrapper'>

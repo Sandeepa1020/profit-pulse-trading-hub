@@ -32,6 +32,7 @@ const ICONS: Record<string, string> = {
     'Bulk Trader': 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5',
     'Trading Plan': 'M5 4h14v17H5zM9 2v4M15 2v4M9 12l2 2 4-4',
     'Manual Trade': 'M7 17L17 7M9 7h8v8M5 21h14',
+    Reports: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7',
     'Risk Disclaimer': 'M12 3l10 18H2zM12 10v5M12 18v.5',
 };
 
@@ -105,6 +106,13 @@ const useMobileMenuConfig = (
                 go('Bulk Trader', DBOT_TABS.BULK_TRADER),
                 go('Manual Trade', DBOT_TABS.MANUAL_TRADE),
                 ]),
+                {
+                    ...go('Reports', DBOT_TABS.DASHBOARD),
+                    onClick: () => {
+                        window.dispatchEvent(new CustomEvent('pp-nav'));
+                        window.dispatchEvent(new Event('pp:reports'));
+                    },
+                },
                 {
                     ...go('Risk Disclaimer', DBOT_TABS.DASHBOARD),
                     onClick: () => window.dispatchEvent(new Event('pp:risk')),

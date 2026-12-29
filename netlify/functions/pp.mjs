@@ -64,6 +64,7 @@ export default async req => {
     }
     if (body.action === 'setsite')
         await site.setJSON('settings', {
+            theme: /^[a-z]{1,20}$/.test(body.theme) ? body.theme : '',
             notice: String(body.notice || '').slice(0, 300),
             name: String(body.name || '').trim().slice(0, 40),
             logo: /^(https:\/\/|\/)[^\s"'<>]+$/.test(body.logo) ? body.logo : '',
