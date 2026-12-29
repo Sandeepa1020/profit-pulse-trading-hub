@@ -9,7 +9,7 @@ import reverse from '@/xml/reverse_martingale.xml';
 import Premium from './premium';
 import './free-bots.scss';
 
-type TBot = { name: string; tier: string; note: string; xml?: string; file?: string; released?: boolean; download?: boolean; category?: string; badge?: string; video?: string };
+type TBot = { name: string; tier: string; note: string; xml?: string; file?: string; released?: boolean; download?: boolean; category?: string; method?: string; id?: string; badge?: string; video?: string };
 
 const BUILT_IN: TBot[] = [
     { name: 'Martingale', tier: 'Free', note: 'Raises the stake after a loss. Losses can grow fast.', xml: martingale },
@@ -21,6 +21,7 @@ const BUILT_IN: TBot[] = [
 const FreeBots = () => {
     const { dashboard } = useStore();
     const [extra, setExtra] = useState<TBot[]>([]);
+    const [premium, setPremium] = useState<TBot[]>([]);
     const [tier, setTier] = useState('Free');
     const [error, setError] = useState('');
     const [search, setSearch] = useState('');
@@ -31,6 +32,18 @@ const FreeBots = () => {
             .then(r => r.json())
             .then(setExtra)
             .catch(() => setExtra([]));
+    }, []);
+
+    const [online, setOnline] = useState<TBot[]>([]);
+    useEffect(() => {
+        const refresh = () =>
+            fetch('/api/pp', { method: 'POST', body: JSON.stringify({ action: 'bots' }) })
+                .then(r => r.json())
+                .then(data => setOnline(data.bots || []))
+                .catch(() => {});
+        refresh();
+        const timer = setInterval(refresh, 30000);
+        return () => clearInterval(timer);
     }, []);
 
     const open = async (bot: TBot) => {
@@ -57,13 +70,12 @@ const FreeBots = () => {
         }
     };
 
-    const list = [...BUILT_IN, ...extra].filter(
+    const list = [...BUILT_IN, ...extra, ...online, ...premium].filter(
         b =>
             b.tier === tier &&
-            tier !== 'Premium' &&
             b.released !== false &&
             (category === 'All' || (b.category || 'Mixed') === category) &&
-            b.name.toLowerCase().includes(search.toLowerCase())
+            `${b.name} ${b.method || ''}`.toLowerCase().includes(search.trim().toLowerCase())
     );
 
     return (
@@ -93,13 +105,14 @@ const FreeBots = () => {
                 {tier} bots: ({list.length})
             </h3>
             {error && <p role='alert'>{error}</p>}
-            {tier === 'Premium' && <Premium open={open} />}
-            {!list.length && tier !== 'Premium' && <p>No bots released here yet.</p>}
+            {tier === 'Premium' && <Premium onBots={setPremium} />}
+            {!list.length && <p>No bots match here yet.</p>}
             {list.map(bot => (
-                <button key={bot.name} className='free-bots__card' onClick={() => open(bot)}>
+                <button key={bot.id || bot.name} className='free-bots__card' onClick={() => open(bot)}>
                     {bot.badge && <em>{bot.badge}</em>}
                     <strong>{bot.name}</strong>
                     <span>{bot.note}</span>
+                    {bot.method && <span>Method: {bot.method}</span>}
                 </button>
             ))}
             {list

@@ -41,6 +41,9 @@ import { useDevice } from '@deriv-com/ui';
 import FreeBots from '../free-bots';
 import ProTools from '../pro-tools';
 import Analysis from '../analysis';
+import ManualTrade from '../manual-trade';
+import SiteControls from './site-controls';
+import MenuCustomizer from './menu-customizer';
 import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
@@ -81,7 +84,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'bot_builder', 'chart', 'tutorial', 'free_bots', 'pro_tools', 'analysis', 'bulk_trader', 'trading_plan'];
+    const hash = ['dashboard', 'bot_builder', 'chart', 'tutorial', 'free_bots', 'pro_tools', 'analysis', 'bulk_trader', 'trading_plan', 'manual_trade'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -470,11 +473,16 @@ const AppWrapper = observer(() => {
                             <div label={<>Trading Plan</>} id='id-trading-plan'>
                                 {active_tab === DBOT_TABS.TRADING_PLAN && <ProTools only='plan' />}
                             </div>
+                            <div label={<>Manual Trade</>} id='id-manual-trade'>
+                                {active_tab === DBOT_TABS.MANUAL_TRADE && <ManualTrade />}
+                            </div>
                         </Tabs>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
                     </div>
                 </div>
             </div>
+            <SiteControls />
+            <MenuCustomizer />
             <DesktopWrapper>
                 <div className='main__run-strategy-wrapper'>
                     <RunStrategy />

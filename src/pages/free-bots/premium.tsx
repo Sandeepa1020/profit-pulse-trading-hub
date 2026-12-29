@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 
-type TPremium = { id: string; name: string; note: string; xml: string };
+type TPremium = { id: string; name: string; note: string; xml: string; tier: string };
 
-const Premium = ({ open }: { open: (bot: { name: string; tier: string; note: string; xml: string }) => void }) => {
+const Premium = ({ onBots }: { onBots: (bots: TPremium[]) => void }) => {
     const [code, setCode] = useState(() => localStorage.getItem('pp_code') || '');
-    const [bots, setBots] = useState<TPremium[] | null>(null);
     const [message, setMessage] = useState('');
 
     const unlock = async () => {
@@ -15,10 +14,10 @@ const Premium = ({ open }: { open: (bot: { name: string; tier: string; note: str
             const data = await response.json();
             if (!response.ok) throw new Error(data.error);
             localStorage.setItem('pp_code', code);
-            setBots(data.bots);
+            onBots(data.bots.map((b: TPremium) => ({ ...b, tier: 'Premium' })));
             setMessage(data.expires ? `Active until ${new Date(data.expires).toLocaleString()}` : 'Lifetime access');
         } catch (error) {
-            setBots(null);
+            onBots([]);
             setMessage((error as Error).message || 'Could not check the code.');
         }
     };
@@ -41,12 +40,6 @@ const Premium = ({ open }: { open: (bot: { name: string; tier: string; note: str
                 </button>
             </div>
             <p role='status'>{message}</p>
-            {bots?.map(bot => (
-                <button key={bot.id} className='free-bots__card' onClick={() => open({ ...bot, tier: 'Premium' })}>
-                    <strong>{bot.name}</strong>
-                    <span>{bot.note}</span>
-                </button>
-            ))}
         </>
     );
 };

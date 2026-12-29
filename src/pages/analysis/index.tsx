@@ -17,6 +17,14 @@ const CSS = `
 .an .tape{display:grid;grid-template-columns:repeat(10,1fr);gap:.4rem}
 .an .tape span{border-radius:.6rem;padding:.5rem 0;text-align:center;background:#8883;font-weight:700}
 .an .tape .hit{background:#10b981;color:#fff}.an .tape .new{outline:2px solid #f5b301}.an table{width:100%;text-align:center}
+.an section{background:var(--general-section-1);border:1px solid var(--border-normal);box-shadow:0 .8rem 2.4rem #0003}
+.an h3{margin:0 0 1rem;padding-left:1rem;border-left:4px solid #ff1f55}
+.an select{border-color:var(--border-normal);background:var(--general-section-1)}
+.an button{border-color:var(--border-normal);font-weight:700;cursor:pointer}
+.an button.on{background:linear-gradient(135deg,#ff1f55,#ff7a1a);border-color:transparent}
+.an .digits div{border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;padding:0}
+.an .tape span{border-radius:50%}
+@media(max-width:600px){.an{padding:.8rem}.an .grid{grid-template-columns:1fr}}
 `;
 const last = (price: number, pip: number) => Number(price.toFixed(pip).slice(-1));
 const stats = (d: TData) => {

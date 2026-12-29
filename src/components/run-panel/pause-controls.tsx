@@ -2,11 +2,21 @@ import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
 
-const style = { flex: 1, padding: '1rem', borderRadius: '1.2rem', border: '1px solid #f5b301', background: 'transparent', color: 'inherit', fontWeight: 700 };
+const style = {
+    flex: 1,
+    padding: '1.2rem',
+    borderRadius: '1.4rem',
+    border: '1px solid var(--border-normal)',
+    background: 'var(--general-section-1)',
+    color: 'inherit',
+    fontWeight: 700,
+    cursor: 'pointer',
+};
 
 const PauseControls = observer(({ is_clear_disabled, onClear }: { is_clear_disabled: boolean; onClear: () => void }) => {
     const { run_panel } = useStore();
     const [, refresh] = useState(0);
+    const [fast, setFast] = useState(() => localStorage.getItem('pp_execution') === 'fast');
     const paused = !!(window as any).ppPaused && run_panel.is_running;
 
     return (
@@ -28,6 +38,21 @@ const PauseControls = observer(({ is_clear_disabled, onClear }: { is_clear_disab
                 />
                 Sound
             </label>
+            <button
+                type='button'
+                role='switch'
+                aria-checked={fast}
+                style={{ ...style, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexBasis: '100%' }}
+                onClick={() => {
+                    localStorage.setItem('pp_execution', fast ? 'normal' : 'fast');
+                    setFast(!fast);
+                }}
+            >
+                <span>Execution: {fast ? 'FAST' : 'NORMAL'}</span>
+                <span style={{ width: '4.4rem', padding: '0.3rem', borderRadius: '2rem', background: fast ? '#0f9d6e' : '#777', display: 'flex', justifyContent: fast ? 'flex-end' : 'flex-start' }}>
+                    <span style={{ width: '1.8rem', height: '1.8rem', borderRadius: '50%', background: '#fff' }} />
+                </span>
+            </button>
             <button
                 style={style}
                 disabled={!run_panel.is_running}

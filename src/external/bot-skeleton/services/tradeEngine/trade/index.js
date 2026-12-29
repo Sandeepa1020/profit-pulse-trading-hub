@@ -37,10 +37,24 @@ const watchDuring = store =>
  * which leads to the same problem we try to solve. So prevTick is isolated
  */
 let prevTick;
+let lastFastTick;
 const watchScope = ({ store, stopScope, passScope, passFlag }) => {
     // in case watch is called after stop is fired
     if (store.getState().scope === stopScope) {
         return Promise.resolve(false);
+    }
+    // Profit Pulse fast mode: act on the current tick instead of waiting for the next one, once per tick.
+    const state = store.getState();
+    if (
+        passScope === constants.BEFORE_PURCHASE &&
+        localStorage.getItem('pp_execution') === 'fast' &&
+        state.scope === passScope &&
+        state[passFlag] &&
+        state.newTick !== lastFastTick
+    ) {
+        lastFastTick = state.newTick;
+        prevTick = state.newTick;
+        return Promise.resolve(true);
     }
     return new Promise(resolve => {
         const unsubscribe = store.subscribe(() => {

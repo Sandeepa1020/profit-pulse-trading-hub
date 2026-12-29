@@ -17,11 +17,16 @@ export default async req => {
     const codes = getStore({ name: 'pp-codes', consistency: 'strong' });
     const bots = getStore({ name: 'pp-bots', consistency: 'strong' });
 
+    const tierOf = b => b.tier || 'Premium';
+    const site = getStore({ name: 'pp-site', consistency: 'strong' });
+    if (body.action === 'site') return reply({ site: (await site.get('settings', { type: 'json' })) || {} });
+    if (body.action === 'bots') return reply({ bots: (await all(bots)).filter(b => tierOf(b) !== 'Premium') });
+
     if (body.action === 'redeem') {
         const id = String(body.code || '').trim().toUpperCase();
-        const code = /^PP\d{15}$/.test(id) ? await codes.get(id, { type: 'json' }) : null;
+        const code = /^(PPP\d{10}|PP\d{15})$/.test(id) ? await codes.get(id, { type: 'json' }) : null;
         if (!valid(code)) return reply({ error: 'This code is not active.' }, 403);
-        return reply({ expires: code.expires, bots: await all(bots) });
+        return reply({ expires: code.expires, bots: (await all(bots)).filter(b => tierOf(b) === 'Premium') });
     }
 
     const secret = process.env.ADMIN_PASSWORD || '';
@@ -31,8 +36,11 @@ export default async req => {
     }
 
     if (body.action === 'create') {
-        let id = 'PP';
-        for (let i = 0; i < 15; i++) id += randomInt(10);
+        let id;
+        do {
+            id = 'PPP';
+            for (let i = 0; i < 10; i++) id += randomInt(10);
+        } while (await codes.get(id));
         const days = Number(body.days) || 0;
         await codes.setJSON(id, {
             active: true,
@@ -47,11 +55,25 @@ export default async req => {
         else code.expires = Number(body.days) > 0 ? Date.now() + Number(body.days) * 86400000 : null;
         await codes.setJSON(body.id, code);
     }
+    if (body.action === 'setsite')
+        await site.setJSON('settings', {
+            notice: String(body.notice || '').slice(0, 300),
+            name: String(body.name || '').trim().slice(0, 40),
+            logo: /^(https:\/\/|\/)[^\s"'<>]+$/.test(body.logo) ? body.logo : '',
+            accent: /^#[0-9a-f]{6}$/i.test(body.accent) ? body.accent : '',
+            hidden: (Array.isArray(body.hidden) ? body.hidden : []).filter(id => /^id-[a-z-]+$/.test(id)),
+        });
+    if (body.action === 'delcode') await codes.delete(String(body.id));
     if (body.action === 'addbot') {
         if (!body.name || !String(body.xml).includes('<xml')) return reply({ error: 'Name and XML needed' }, 400);
-        await bots.setJSON(randomUUID(), { name: body.name, note: String(body.note || ''), xml: body.xml });
+        await bots.setJSON(randomUUID(), { name: body.name,
+            note: String(body.note || ''),
+            xml: body.xml,
+            tier: String(body.tier || 'Premium'),
+            category: String(body.category || 'Mixed'),
+            method: String(body.method || '') });
     }
     if (body.action === 'delbot') await bots.delete(body.id);
 
-    return reply({ codes: await all(codes), bots: (await all(bots)).map(({ id, name }) => ({ id, name })) });
+    return reply({ codes: await all(codes), bots: (await all(bots)).map(({ id, name, tier, category, method }) => ({ id, name, tier, category, method })) });
 };

@@ -27,6 +27,14 @@ const CSS = `
 .pro .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:.4rem;align-items:end;height:16rem;text-align:center}
 .pro .bars i{display:block;background:#ffb020;border-radius:.4rem .4rem 0 0}
 .pro table{width:100%;text-align:right;border-collapse:collapse}.pro td,.pro th{padding:.6rem;border-bottom:1px solid #8884}
+.pro h2{margin:0 0 1.2rem;padding:1.6rem;border-radius:1.6rem;color:#fff;background:linear-gradient(135deg,#ff1f55,#ff7a1a)}
+.pro .row,.pro table,.pro .bars{background:var(--general-section-1);border:1px solid var(--border-normal);border-radius:1.6rem;padding:1.2rem;box-sizing:border-box}
+.pro .row>*{flex:1 1 12rem}
+.pro button,.pro select,.pro input{border-color:var(--border-normal);border-radius:1.2rem;min-height:4.4rem}
+.pro button{font-weight:700;cursor:pointer}.pro button:disabled{opacity:.5}
+.pro .on{background:linear-gradient(135deg,#ff1f55,#ff7a1a);color:#fff;border-color:transparent}
+.pro .bars i{background:linear-gradient(135deg,#ff1f55,#ff7a1a)}
+.pro tr:nth-child(even){background:#8881}
 `;
 
 const Plan = () => {
@@ -232,6 +240,7 @@ const ProTools = ({ only }: { only?: 'bulk' | 'plan' }) => {
     return (
         <div className='pro'>
             <style>{CSS}</style>
+            {only && <h2>{only === 'bulk' ? 'Bulk Trader' : 'Trading Plan'}</h2>}
             {only === 'bulk' && <Bulk />}
             {only === 'plan' && <Plan />}
             {!only && <Scanner />}
